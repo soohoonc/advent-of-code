@@ -25,6 +25,9 @@ case $lang in
         cargo run $year $day
         cd ..
         ;;
+    "clojure")
+        exec clojure -M "$(dirname "$0")/clojure/utils/run.clj" "$year" "$day"
+        ;;
     *)
         echo "Unsupported language: $lang"
         exit 1
