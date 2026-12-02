@@ -4,16 +4,19 @@
             [clojure.string :as str])
   (:import [java.nio.file Files StandardCopyOption]))
 
+(def clojure-dir
+  (.getCanonicalFile (io/file (.getParent (io/file *file*)) "..")))
+
 (defn- session-token []
-  (let [env-file (io/file "../.env")]
+  (let [env-file (io/file clojure-dir ".." ".env")]
     (or (not-empty (some-> (System/getenv "AOC_SESSION") str/trim))
         (when (.isFile env-file)
           (when-let [[_ value] (re-find #"(?m)^\s*(?:export\s+)?AOC_SESSION\s*=([^\r\n]*)"
                                        (slurp env-file))]
             (not-empty (str/replace (str/trim value) #"^(['\"])(.*)\1$" "$2")))))))
 
-(defn get-input [year day]
-  (let [file (io/file (format "%d/inputs/%02d.txt" year day))]
+(defn- get-day-input [year day]
+  (let [file (io/file clojure-dir (str year) "inputs" (format "%02d.txt" day))]
     (if (.isFile file)
       (slurp file)
       (let [session (or (session-token)
@@ -33,3 +36,7 @@
             (finally
               (.delete temporary))))
         body))))
+
+(defn get-input
+  ([path] (slurp path))
+  ([year day] (get-day-input year day)))
